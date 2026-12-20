@@ -138,7 +138,7 @@ build/
 
 The API URL must be passed as a build arg because Vite inlines it at build time. Setting it only at `docker run` has no effect.
 
-The production app is hosted on [Render](https://render.com), which builds from this repo. Set `VITE_API_SERVER_BASE_URL` in the Render service's environment. Render exposes service environment variables at build time, and passes them as Docker build args if the service uses the Docker runtime.
+Production runs at https://entryalert.terhano.com, deployed by [Coolify](https://coolify.io) on a self-hosted VM. Coolify builds this Dockerfile on every push to `main`. `VITE_API_SERVER_BASE_URL` is set in the Coolify application's environment variables with **Build Variable** enabled, so it is passed as a build arg.
 
 ---
 

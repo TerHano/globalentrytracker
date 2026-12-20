@@ -10,7 +10,7 @@ RUN npm ci --omit=dev
 
 FROM node:20-alpine AS build-env
 # Vite inlines VITE_* variables into the bundle at build time, so the API URL
-# must be supplied as a build arg (Render passes service env vars as build args).
+# must be supplied as a build arg (in Coolify, mark it as a Build Variable).
 ARG VITE_API_SERVER_BASE_URL
 ENV VITE_API_SERVER_BASE_URL=$VITE_API_SERVER_BASE_URL
 COPY . /app/

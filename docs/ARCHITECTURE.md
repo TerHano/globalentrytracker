@@ -185,4 +185,4 @@ app/
 
 The production server is `react-router-serve` on port 3000 (`npm start`; it honours `PORT`). The [`Dockerfile`](../Dockerfile) is a multi-stage build that ends in that command, running as the unprivileged `node` user. It declares `VITE_API_SERVER_BASE_URL` as a build arg, and `.dockerignore` keeps `.env` and `.git` out of the image.
 
-Production is hosted on Render, which builds from this repo and makes the service's environment variables available at build time, as Docker build args when the service uses the Docker runtime.
+Production (https://entryalert.terhano.com) is deployed by Coolify, which builds this Dockerfile on every push to `main`. In the Coolify application, `VITE_API_SERVER_BASE_URL` must have **Build Variable** enabled; otherwise it is only set at runtime and never reaches the bundle.
