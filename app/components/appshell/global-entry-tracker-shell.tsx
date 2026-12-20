@@ -1,6 +1,7 @@
 import { AppShell, AppShellHeader, AppShellMain } from "@mantine/core";
 import { AppHeader } from "./app-header/app-header";
 import type { PropsWithChildren } from "react";
+import { TrackingPausedBanner } from "../ui/tracking-paused-banner";
 
 export const GlobalEntryTrackerShell = ({ children }: PropsWithChildren) => {
   return (
@@ -9,7 +10,10 @@ export const GlobalEntryTrackerShell = ({ children }: PropsWithChildren) => {
         <AppHeader />
       </AppShellHeader>
       <AppShellMain>
-        <div className="container">{children}</div>
+        <div className="container">
+          <TrackingPausedBanner />
+          {children}
+        </div>
       </AppShellMain>
     </AppShell>
   );
