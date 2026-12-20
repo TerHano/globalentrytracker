@@ -124,7 +124,7 @@ npm run scan
 ### Docker
 
 ```bash
-docker build -t globalentrytracker .
+docker build --build-arg VITE_API_SERVER_BASE_URL=https://api.example.com -t globalentrytracker .
 docker run -p 3000:3000 globalentrytracker
 ```
 
@@ -136,7 +136,9 @@ build/
 └── server/    # SSR server entry point
 ```
 
-The app can be deployed to any Docker-compatible platform (AWS ECS, Google Cloud Run, Fly.io, Railway, etc.).
+The API URL must be passed as a build arg because Vite inlines it at build time. Setting it only at `docker run` has no effect.
+
+The production app is hosted on [Render](https://render.com), which builds from this repo. Set `VITE_API_SERVER_BASE_URL` in the Render service's environment. Render exposes service environment variables at build time, and passes them as Docker build args if the service uses the Docker runtime.
 
 ---
 

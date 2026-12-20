@@ -183,4 +183,6 @@ app/
 
 `VITE_*` variables are inlined at **build time** by Vite. Changing one requires a rebuild; setting it at container runtime has no effect on the client bundle.
 
-The production server is `react-router-serve` on port 3000 (`npm start`). The [`Dockerfile`](../Dockerfile) is a multi-stage build that ends in that command.
+The production server is `react-router-serve` on port 3000 (`npm start`; it honours `PORT`). The [`Dockerfile`](../Dockerfile) is a multi-stage build that ends in that command, running as the unprivileged `node` user. It declares `VITE_API_SERVER_BASE_URL` as a build arg, and `.dockerignore` keeps `.env` and `.git` out of the image.
+
+Production is hosted on Render, which builds from this repo and makes the service's environment variables available at build time, as Docker build args when the service uses the Docker runtime.
