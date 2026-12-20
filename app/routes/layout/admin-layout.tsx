@@ -1,38 +1,31 @@
 import { Outlet, redirect } from "react-router";
-import type { Route } from "./+types/protected-layout";
-import { meQuery } from "~/api/me-api";
+import type { Route } from "./+types/admin-layout";
 import {
   dehydrate,
   HydrationBoundary,
   QueryClient,
 } from "@tanstack/react-query";
 import { GlobalEntryTrackerShell } from "~/components/appshell/global-entry-tracker-shell";
-import { isAdmin } from "~/utils/auth";
+import { getCurrentUser, isAdminUser } from "~/utils/auth";
 
-export async function clientLoader({ request }: Route.LoaderArgs) {
-  const { isAdmin: isUserAdmin, headers } = await isAdmin(request);
-  if (!isUserAdmin) {
+// Runs in the browser, which sends the auth cookie itself. This only gates
+// navigation; the API enforces admin access on every admin endpoint.
+export async function clientLoader() {
+  const queryClient = new QueryClient();
+  const user = await getCurrentUser(undefined, queryClient);
+  if (!user) {
     throw redirect("/login");
   }
-
-  const queryClient = new QueryClient();
-  await queryClient.prefetchQuery(meQuery(request));
-  const dehydratedState = dehydrate(queryClient);
-
-  if (headers) {
-    return new Response(JSON.stringify({ dehydratedState }), {
-      status: 200,
-      headers,
-    });
+  if (!isAdminUser(user)) {
+    throw redirect("/dashboard");
   }
-  return { dehydratedState: dehydratedState };
+
+  return { dehydratedState: dehydrate(queryClient) };
 }
 
 export default function AdminLayout({ loaderData }: Route.ComponentProps) {
-  const { dehydratedState } = loaderData;
-
   return (
-    <HydrationBoundary state={dehydratedState}>
+    <HydrationBoundary state={loaderData.dehydratedState}>
       <GlobalEntryTrackerShell>
         <Outlet />
       </GlobalEntryTrackerShell>

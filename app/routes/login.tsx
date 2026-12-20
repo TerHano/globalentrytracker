@@ -2,7 +2,7 @@ import LoginForm from "~/components/login-form/login-form";
 import type { Route } from "./+types/login";
 import { redirect } from "react-router";
 import { SignInSignUpWrapper } from "~/components/ui/sign-in-sign-up-wrapper/sign-in-sign-up-wrapper";
-import { isAuthenticated } from "~/utils/auth";
+import { getCurrentUser } from "~/utils/auth";
 
 export function meta() {
   return [
@@ -12,8 +12,7 @@ export function meta() {
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const authResult = await isAuthenticated(request);
-  if (authResult.user) {
+  if (await getCurrentUser(request)) {
     throw redirect("/dashboard");
   }
   return null;

@@ -60,12 +60,7 @@ export const PricingList = () => {
           params: { path: { id: planId } },
         });
       },
-      onCancel: () => {
-        console.log("Delete plan action cancelled");
-      },
     });
-    // Implement the logic to delete a plan
-    console.log(`Deleting plan with ID: ${planId}`);
   };
   const tableData: TableData = {
     caption: "List of Pricing Plans",

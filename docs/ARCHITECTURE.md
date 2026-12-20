@@ -37,8 +37,11 @@ All routes are declared in [`app/routes.ts`](../app/routes.ts). Route modules li
 
 ### Layouts and auth guards
 
-- **`protected-layout.tsx`** runs a server `loader` that calls `isAuthenticated()` ([`app/utils/auth.ts`](../app/utils/auth.ts)), which hits `GET /api/v1/me` with the request cookie. Unauthenticated users are redirected to `/login`. It then prefetches the `me` query into a dehydrated cache for its children.
-- **`admin-layout.tsx`** runs a `clientLoader` that calls `isAdmin()`, which treats a successful `GET /api/v1/admin/users` as proof of admin rights.
+Both guards use `getCurrentUser(request?, queryClient?)` from [`app/utils/auth.ts`](../app/utils/auth.ts). It fetches `GET /api/v1/me` through the shared `meQuery` and returns the user, or `null` when there is no session. Because the result lands in the given `QueryClient`, one request both checks the session and fills the cache for the page.
+
+- **`protected-layout.tsx`** runs a server `loader`. Signed-out users are redirected to `/login`.
+- **`admin-layout.tsx`** runs a `clientLoader`. Signed-out users go to `/login`, and signed-in users without the admin role (`isAdminUser()`, which checks `role.code`) go to `/dashboard`.
+- **`/login`** and **`/signup`** do the reverse: they send signed-in users to `/dashboard`.
 
 These guards only control navigation. The API enforces authorization on every endpoint.
 
@@ -50,7 +53,9 @@ These guards only control navigation. The API enforces authorization on every en
 
 - `fetchClient`: an [openapi-fetch](https://openapi-ts.dev/openapi-fetch/) client typed against `paths` from [`app/types/api.d.ts`](../app/types/api.d.ts).
 - `$api`: an [openapi-react-query](https://openapi-ts.dev/openapi-react-query/) wrapper, used mostly for mutations (`$api.useMutation(...)`).
-- `validateResponse()`: unwraps the API's `{ success, data, errors }` envelope. It returns `data` or throws.
+- `validateResponse()`: unwraps the API's `{ success, data, errors }` envelope. It returns `data` or throws an `Error` whose message includes the HTTP status and the API's error codes and messages.
+
+The module throws at startup if `VITE_API_SERVER_BASE_URL` is not set.
 
 `app/types/api.d.ts` is **generated**: never edit it by hand. Regenerate it with `npm run generate-types` while the API is running locally.
 
@@ -115,6 +120,7 @@ export function useDeleteTracker({ onSuccess, onError }: MutationHookOptions<...
 - After a mutation, invalidate the affected caches with the helpers in [`app/utils/query-invalidation-utils.ts`](../app/utils/query-invalidation-utils.ts). Add a helper there instead of invalidating keys ad hoc.
 - `mutationRetryConfig` ([`app/utils/request-config.ts`](../app/utils/request-config.ts)) retries a mutation once.
 - [`app/utils/optimistic-updates-utils.ts`](../app/utils/optimistic-updates-utils.ts) has an optimistic toggle for enabling and disabling trackers.
+- Call each mutation hook unconditionally. For create-or-edit forms, call both hooks and choose which one to `mutate` (see `useCreateTracker` / `useUpdateTracker` in `create-edit-tracker-form.tsx`). Choosing between hooks based on a prop breaks the rules of hooks.
 
 ### Errors
 
@@ -122,7 +128,8 @@ The API returns errors as `{ success: false, errors: [{ code, message }] }`, whe
 
 - In mutation `onError` handlers, pass `errors` to `showErrorCodeNotification()` from [`useShowNotification`](../app/hooks/useShowNotification.tsx). It maps known codes to friendly toasts and falls back to a generic message. To handle a new error code, add it to that map.
 - For success toasts, use `showNotification()` from the same hook.
-- Uncaught loader and render errors go to the `ErrorBoundary` in `root.tsx`. The dashboard also has its own `DashboardErrorBoundary`.
+- Uncaught loader and render errors go to the `ErrorBoundary` in `root.tsx`. In development it shows the error message and stack trace. In production it shows a friendly "not found" page for 404s and a generic "something went wrong" page for everything else. The dashboard also has its own `DashboardErrorBoundary`.
+- To show a 404 from a loader, `throw data("Not found", { status: 404 })` (see `edit-tracker.tsx`).
 
 ## UI
 

@@ -42,9 +42,7 @@ export const AddEditPricingPlanButton = ({
   const [opened, { open, close }] = useDisclosure(false);
 
   const addPricingPlanMutation = useCreatePricingPlan({
-    onSuccess: (data, requestBody) => {
-      console.log("Pricing plan created successfully:", data);
-      console.log("Request body:", requestBody);
+    onSuccess: (_, requestBody) => {
       showNotification({
         icon: <DollarSign size={16} />,
         title: "Success",
@@ -59,9 +57,7 @@ export const AddEditPricingPlanButton = ({
   });
 
   const updatePricingPlanMutation = useUpdatePricingPlan({
-    onSuccess: (data, requestBody) => {
-      console.log("Pricing plan updated successfully:", data);
-      console.log("Request body:", requestBody);
+    onSuccess: (_, requestBody) => {
       showNotification({
         icon: <DollarSign size={16} />,
         title: "Success",
@@ -130,7 +126,6 @@ export const AddEditPricingPlanButton = ({
         },
       });
     }
-    console.log("Form submitted with values:", values);
   };
   return (
     <>
