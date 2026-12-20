@@ -1,15 +1,11 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { $api } from "~/utils/fetchData";
 import type { MutationHookOptions } from "./mutationOptions";
-import { QUERY_KEYS } from "~/api/query-keys";
 import {
   invalidateTrackedLocationQueries,
   invalidateUserQueries,
 } from "~/utils/query-invalidation-utils";
-import {
-  mutationRetryConfig,
-  requestRetryConfig,
-} from "~/utils/request-config";
+import { mutationRetryConfig } from "~/utils/request-config";
 import type { APIError } from "~/utils/error-utils";
 
 export interface DeleteTrackerResponse {

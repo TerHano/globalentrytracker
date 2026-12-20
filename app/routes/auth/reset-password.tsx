@@ -1,13 +1,12 @@
-import type { Route } from "../+types/reset-password";
+import type { Route } from "./+types/reset-password";
 import { Stack } from "@mantine/core";
 import { ResetPasswordForm } from "~/components/reset-password/reset-password-form";
 import { PasswordResetLinkExpired } from "~/components/reset-password/password-reset-link-expired";
-import { fetchClient } from "~/utils/fetchData";
 
 export function meta() {
   return [
     { title: "Reset Password" },
-    { name: "description", content: "Welcome to React Router!" },
+    { name: "description", content: "Reset your Global Entry Tracker password" },
   ];
 }
 
@@ -24,7 +23,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 }
 
 export default function ResetPassword({ loaderData }: Route.ComponentProps) {
-  const { linkExpired, email, code } = loaderData;
+  const { email, code } = loaderData;
   return (
     <Stack
       p="lg"
@@ -32,10 +31,10 @@ export default function ResetPassword({ loaderData }: Route.ComponentProps) {
       justify="center"
       className="fade-in-up-animation"
     >
-      {linkExpired ? (
-        <PasswordResetLinkExpired />
-      ) : (
+      {email && code ? (
         <ResetPasswordForm email={email} code={code} />
+      ) : (
+        <PasswordResetLinkExpired />
       )}
     </Stack>
   );

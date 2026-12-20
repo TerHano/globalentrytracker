@@ -7,7 +7,7 @@ import { isAuthenticated } from "~/utils/auth";
 export function meta() {
   return [
     { title: "Sign Up" },
-    { name: "description", content: "Welcome to React Router!" },
+    { name: "description", content: "Create a Global Entry Tracker account" },
   ];
 }
 

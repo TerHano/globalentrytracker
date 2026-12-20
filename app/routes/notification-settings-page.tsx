@@ -3,7 +3,7 @@ import { NotificationSettings } from "~/components/settings/notification-setting
 export function meta() {
   return [
     { title: "Settings - Notification" },
-    { name: "description", content: "Welcome to React Router!" },
+    { name: "description", content: "Configure email and Discord appointment alerts" },
   ];
 }
 

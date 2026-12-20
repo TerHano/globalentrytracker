@@ -13,7 +13,7 @@ import { AdminConsolePage } from "~/pages/admin/admin-console-page";
 export function meta() {
   return [
     { title: "Admin Dashboard" },
-    { name: "description", content: "Welcome to React Router!" },
+    { name: "description", content: "Global Entry Tracker admin console" },
   ];
 }
 

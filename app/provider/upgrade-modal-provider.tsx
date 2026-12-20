@@ -6,11 +6,7 @@ import { ShowUpgradeModalContext } from "~/context/show-upgrade-modal-context";
 export const UpgradeModalProvider = ({ children }: PropsWithChildren) => {
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
 
-  const stack = useModalsStack([
-    "upgrade-benefits",
-    "validation-successful",
-    "validation-failed",
-  ]);
+  const stack = useModalsStack(["upgrade-benefits"]);
 
   return (
     <ShowUpgradeModalContext.Provider

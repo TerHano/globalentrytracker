@@ -82,7 +82,7 @@ export const ActiveTrackers = () => {
           <Stack gap={0}>
             <Group justify="space-between">
               <Stack gap={0}>
-                <Text fw="bold" fz={{ base: "h5", sm: "h3" }} as="h2">
+                <Text fw="bold" fz={{ base: "h5", sm: "h3" }} component="h2">
                   Trackers
                 </Text>
                 <Text c="dimmed" fz={{ base: "xs", sm: "sm" }}>

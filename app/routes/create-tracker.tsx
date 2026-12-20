@@ -17,7 +17,7 @@ import { locationsQuery } from "~/api/location-api";
 export function meta() {
   return [
     { title: "Create Tracker" },
-    { name: "description", content: "Welcome to React Router!" },
+    { name: "description", content: "Track a Global Entry enrollment center for open appointments" },
   ];
 }
 

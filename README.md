@@ -57,7 +57,16 @@ A full-stack web application that monitors U.S. Customs and Border Protection (C
 
 ```bash
 npm install
+cp .env.example .env   # then point VITE_API_SERVER_BASE_URL at your API
 ```
+
+### Environment Variables
+
+| Variable                   | Description                                                  |
+| -------------------------- | ------------------------------------------------------------ |
+| `VITE_API_SERVER_BASE_URL` | Base URL of the GlobalEntryTrackerAPI (e.g. `http://localhost:5145`) |
+
+`VITE_*` values are baked in at build time, so set them before `npm run build` or `docker build`.
 
 ### Development
 
@@ -135,23 +144,20 @@ The app can be deployed to any Docker-compatible platform (AWS ECS, Google Cloud
 
 ```
 app/
-├── api/              # API fetch functions & React Query keys
-├── assets/           # Static images and icons
-├── components/       # Shared and feature UI components
-│   ├── appshell/     # App shell, navigation, header
-│   ├── auth/         # Login, signup, reset password forms
-│   ├── create-tracker/
-│   ├── dashboard/
-│   ├── settings/     # Profile, notification & subscription settings
-│   ├── pricing/
-│   └── ui/           # Generic reusable components
-├── hooks/            # Custom React hooks (API hooks, UI hooks)
-├── i18n/             # Translation files
-├── models/           # Domain model types
-├── pages/            # Page-level components
-├── routes/           # React Router route modules
-└── utils/            # Utility functions
+├── api/              # Query-options factories per endpoint + QUERY_KEYS
+├── assets/           # Bundled images and icons
+├── components/       # UI grouped by feature (dashboard, settings, admin, …); generic pieces in ui/
+├── enum/             # Frontend enums (roles, notification types, plan frequency)
+├── hooks/            # Custom hooks; hooks/api/ holds mutation hooks
+├── i18n/             # i18next setup
+├── models/           # Hand-written shared types
+├── pages/            # Large page bodies used by routes
+├── routes/           # React Router route modules and layouts
+├── types/api.d.ts    # Generated OpenAPI types (do not edit)
+└── utils/            # API client, auth checks, error & cache helpers
 ```
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how routing, SSR data loading, auth, and API calls fit together, plus recipes for adding pages and endpoints.
 
 ---
 
