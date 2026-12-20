@@ -1,59 +1,32 @@
-const BASE_URL =
-  import.meta.env.VITE_API_SERVER_BASE_URL || "http://localhost:3000";
+import { QueryClient } from "@tanstack/react-query";
+import { meQuery } from "~/api/me-api";
+import { RoleEnum } from "~/enum/RoleEnum";
 
-export async function isAuthenticated(
-  request: Request
-): Promise<{ user: unknown; headers?: Headers }> {
-  const cookieHeader = request.headers.get("cookie") || "";
+export type CurrentUser = Awaited<
+  ReturnType<NonNullable<ReturnType<typeof meQuery>["queryFn"]>>
+>;
+
+/**
+ * Loads the signed-in user via `GET /api/v1/me`, or returns `null` if there is
+ * no valid session (or the API is unreachable).
+ *
+ * The result is stored in `queryClient` under the `me` key, so a loader can
+ * dehydrate that client and the page won't fetch `/me` a second time.
+ *
+ * Pass `request` from server loaders so the browser's cookie is forwarded;
+ * omit it in client loaders, where the browser sends the cookie itself.
+ */
+export async function getCurrentUser(
+  request?: Request,
+  queryClient: QueryClient = new QueryClient(),
+): Promise<CurrentUser | null> {
   try {
-    const response = await fetch(`${BASE_URL}/api/v1/me`, {
-      credentials: "include",
-      headers: {
-        cookie: cookieHeader,
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
-    });
-
-    if (response.ok) {
-      const data = await response.json();
-      if (data.success && data.data) {
-        return { user: data.data };
-      }
-    }
-
-    return { user: false };
-  } catch (error) {
-    console.error("Auth check failed:", error);
-    return { user: false };
+    return await queryClient.fetchQuery(meQuery(request));
+  } catch {
+    return null;
   }
 }
 
-export async function isAdmin(
-  request: Request
-): Promise<{ isAdmin: boolean; headers?: Headers }> {
-  const cookieHeader = request.headers.get("cookie") || "";
-
-  try {
-    const response = await fetch(`${BASE_URL}/api/v1/admin/users`, {
-      credentials: "include",
-      headers: {
-        cookie: cookieHeader,
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
-    });
-
-    if (response.ok) {
-      const data = await response.json();
-      if (data.success) {
-        return { isAdmin: true };
-      }
-    }
-
-    return { isAdmin: false };
-  } catch (error) {
-    console.error("Admin check failed:", error);
-    return { isAdmin: false };
-  }
+export function isAdminUser(user: CurrentUser | null): boolean {
+  return user?.role.code === RoleEnum.Admin;
 }

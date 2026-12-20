@@ -28,7 +28,6 @@ export default function LoginForm() {
   const { showErrorCodeNotification } = useShowNotification();
   const { mutate: signInUser, isPending: isSignInUserLoading } = useSignInUser({
     onError: (errors) => {
-      console.log("errored");
       const hasNotConfirmedEmailError = errors.some(
         (error) => error.code === "EmailNotConfirmed",
       );

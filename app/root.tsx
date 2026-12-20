@@ -112,92 +112,35 @@ export default function App() {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+  const isNotFound = isRouteErrorResponse(error) && error.status === 404;
+
+  // Production: friendly page, never stack traces.
+  if (!import.meta.env.DEV) {
+    return isNotFound ? (
+      <FriendlyError
+        image={pageNotFoundImg}
+        title="Oops! Page not found"
+        message="We couldn't find the page you're looking for. It might have been removed, had its name changed, or is temporarily unavailable."
+      />
+    ) : (
+      <FriendlyError
+        image={serverErrorImg}
+        title="Uh oh! Something went wrong"
+        message="We encountered an error while processing your request. Please try again later."
+      />
+    );
+  }
+
+  // Development: show the real error and stack.
   let message = "Oops!";
   let details = "An unexpected error occurred.";
   let stack: string | undefined;
-  const showFriendlyError = false;
-
-  if (showFriendlyError) {
-    if (isRouteErrorResponse(error)) {
-      return (
-        <Container
-          className="fade-in-up-animation"
-          fluid
-          style={{ justifyItems: "center", alignItems: "center" }}
-          p="lg"
-          h="100vh"
-        >
-          <Stack
-            className="fade-in-up-animation"
-            w="100%"
-            maw="40rem"
-            justify="center"
-            align="center"
-            gap="md"
-          >
-            <Image src={pageNotFoundImg} w="8rem" />
-            <Stack w="100%" justify="center" align="center" gap="xs">
-              <Text span fw={800} lh="1em" fz="1.5rem">
-                Oops! Page not found
-              </Text>
-              <Text ta="center" span fw={500} lh="1em" fz={14}>
-                We couldn&apos;t find the page you&apos;re looking for. It might
-                have been removed, had its name changed, or is temporarily
-                unavailable.
-              </Text>
-            </Stack>
-            <Button
-              variant="subtle"
-              color="gray"
-              component={Link}
-              to="/"
-              leftSection={<ArrowLeft size={16} />}
-            >
-              Back to Home
-            </Button>
-          </Stack>
-        </Container>
-      );
-    } else {
-      return (
-        <Container
-          className="fade-in-up-animation"
-          fluid
-          style={{ justifyItems: "center", alignContent: "center" }}
-          p="lg"
-          h="100vh"
-        >
-          <Stack maw="40rem" justify="center" align="center" gap="md">
-            <Image src={serverErrorImg} w="8rem" />
-            <Text span fw={800} lh="1em" fz="1.5rem">
-              Uh oh! Something went wrong
-            </Text>
-            <Text ta="center" span fw={500} lh="1em" fz={14}>
-              We encountered an error while processing your request. Please try
-              again later.
-            </Text>
-            <Button
-              variant="subtle"
-              color="gray"
-              component={Link}
-              to="/"
-              leftSection={<ArrowLeft size={16} />}
-            >
-              Back to Home
-            </Button>
-          </Stack>
-        </Container>
-      );
-    }
-  }
-
   if (isRouteErrorResponse(error)) {
-    message = error.status === 404 ? "404" : "Error";
-    details =
-      error.status === 404
-        ? "The requested page could not be found."
-        : error.statusText || details;
-  } else if (import.meta.env.DEV && error && error instanceof Error) {
+    message = isNotFound ? "404" : `Error ${error.status}`;
+    details = isNotFound
+      ? "The requested page could not be found."
+      : error.statusText || details;
+  } else if (error instanceof Error) {
     details = error.message;
     stack = error.stack;
   }
@@ -212,5 +155,44 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
         </pre>
       )}
     </main>
+  );
+}
+
+function FriendlyError({
+  image,
+  title,
+  message,
+}: {
+  image: string;
+  title: string;
+  message: string;
+}) {
+  return (
+    <Container
+      className="fade-in-up-animation"
+      fluid
+      style={{ justifyItems: "center", alignContent: "center" }}
+      p="lg"
+      h="100vh"
+    >
+      <Stack maw="40rem" justify="center" align="center" gap="md">
+        <Image src={image} w="8rem" />
+        <Text span fw={800} lh="1em" fz="1.5rem">
+          {title}
+        </Text>
+        <Text ta="center" span fw={500} lh="1em" fz={14}>
+          {message}
+        </Text>
+        <Button
+          variant="subtle"
+          color="gray"
+          component={Link}
+          to="/"
+          leftSection={<ArrowLeft size={16} />}
+        >
+          Back to Home
+        </Button>
+      </Stack>
+    </Container>
   );
 }

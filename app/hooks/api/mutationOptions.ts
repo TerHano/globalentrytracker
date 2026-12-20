@@ -1,4 +1,3 @@
-//import type { ApiError } from "~/models/ApiError";
 import type { components } from "~/types/api";
 
 type DefaultAPIError = components["schemas"]["Error"];

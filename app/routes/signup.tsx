@@ -1,31 +1,18 @@
-import type { Route } from "./+types/login";
 import { redirect } from "react-router";
 import SignUpForm from "~/components/sign-up-form/sign-up-form";
 import { SignInSignUpWrapper } from "~/components/ui/sign-in-sign-up-wrapper/sign-in-sign-up-wrapper";
-import { isAuthenticated } from "~/utils/auth";
+import { getCurrentUser } from "~/utils/auth";
 
 export function meta() {
   return [
     { title: "Sign Up" },
-    { name: "description", content: "Welcome to React Router!" },
+    { name: "description", content: "Create a Global Entry Tracker account" },
   ];
 }
 
-export async function clientLoader({ request }: Route.LoaderArgs) {
-  try {
-    const authResult = await isAuthenticated(request);
-    if (authResult.user) {
-      return redirect("/dashboard");
-    }
-  } catch {
-    return null;
-    // // If auth check fails (e.g., no refresh token), just continue to login
-    // if (error instanceof Error && error.message === RefreshTokenError) {
-    //   // User needs to log in, don't redirect
-    //   return null;
-    // }
-    // // Re-throw other errors
-    // throw error;
+export async function clientLoader() {
+  if (await getCurrentUser()) {
+    return redirect("/dashboard");
   }
   return null;
 }

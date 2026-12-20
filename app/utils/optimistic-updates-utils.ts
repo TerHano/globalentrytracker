@@ -39,16 +39,3 @@ export function useOptimisticTrackerToggle(trackerId: number) {
     },
   };
 }
-
-/**
- * Invalidates the cache for a specific tracked location after mutation
- */
-export function useInvalidateTrackedLocation() {
-  const queryClient = useQueryClient();
-
-  return (trackerId: number) => {
-    queryClient.invalidateQueries({
-      queryKey: [...QUERY_KEYS.TRACKED_LOCATION, trackerId],
-    });
-  };
-}

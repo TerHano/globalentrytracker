@@ -10,11 +10,14 @@ import {
 } from "@mantine/core";
 import { useForm, zodResolver } from "@mantine/form";
 import { DatePickerInput } from "@mantine/dates";
-import { useQueryClient } from "@tanstack/react-query";
 import notificationRadioCardStles from "./notification-type-radio-card.module.css";
 import { Bell, BellOff, BellRing, TicketsPlane, Watch } from "lucide-react";
 import { useNavigate } from "react-router";
-import { useCreateUpdateTracker } from "~/hooks/api/useCreateUpdateTracker";
+import {
+  type CreateUpdateTrackerRequest,
+  useCreateTracker,
+  useUpdateTracker,
+} from "~/hooks/api/useCreateUpdateTracker";
 import { useShowNotification } from "~/hooks/useShowNotification";
 import { NotificationTypeEnum } from "~/enum/NotificationType";
 import type { components } from "~/types/api";
@@ -45,10 +48,8 @@ export const CreateEditTrackerForm = ({
   const isUpdate = !!trackedLocation;
   const navigate = useNavigate();
 
-  const queryClient = useQueryClient();
-  const createUpdateTrackerMutation = useCreateUpdateTracker({
-    isUpdate,
-    onSuccess: (_, body) => {
+  const trackerMutationOptions = {
+    onSuccess: (_: number, body: CreateUpdateTrackerRequest) => {
       const title = isUpdate
         ? "Tracker updated successfully"
         : "Tracker created successfully";
@@ -67,18 +68,15 @@ export const CreateEditTrackerForm = ({
         form.setValues(newValues);
         form.setInitialValues(newValues);
       }
-      queryClient.invalidateQueries({
-        queryKey: ["tracked-locations"],
-      });
-      queryClient.invalidateQueries({ queryKey: ["track-location"] });
-
       navigate("/dashboard");
     },
-    onError: (error) => {
-      //Check if error is of the type ApplicationError
-      showErrorCodeNotification(error);
-    },
-  });
+    onError: showErrorCodeNotification,
+  };
+  // Both hooks are always called (rules of hooks); isUpdate picks which one runs.
+  const createTrackerMutation = useCreateTracker(trackerMutationOptions);
+  const updateTrackerMutation = useUpdateTracker(trackerMutationOptions);
+  const isSaving =
+    createTrackerMutation.isPending || updateTrackerMutation.isPending;
 
   const defaultNotificationTypeId =
     getDefaultNotificationTypeId(notificationTypes);
@@ -99,7 +97,11 @@ export const CreateEditTrackerForm = ({
       trackedLocation,
     });
 
-    await createUpdateTrackerMutation.mutateAsync({ body: requestBody });
+    if (isUpdate) {
+      await updateTrackerMutation.mutateAsync({ body: requestBody });
+    } else {
+      await createTrackerMutation.mutateAsync({ body: requestBody });
+    }
   };
 
   return (
@@ -191,7 +193,7 @@ export const CreateEditTrackerForm = ({
           {...form.getInputProps("cutOffDate")}
         />
 
-        <Button loading={createUpdateTrackerMutation.isPending} type="submit">
+        <Button loading={isSaving} type="submit">
           {isUpdate ? "Update Tracker" : "Create Tracker"}
         </Button>
       </Stack>

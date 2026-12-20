@@ -90,7 +90,6 @@ export default function SignUpForm() {
 
   const handleSubmit = useCallback(
     async (values: typeof form.values) => {
-      console.log("Submitting form", values);
       const requestBody: SignUpUserRequest = {
         email: values.email,
         password: values.password,

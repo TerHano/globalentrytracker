@@ -33,7 +33,7 @@ export const useShowNotification = () => {
   );
 
   const errorNotificationMap = useMemo<
-    Record<ExceptionCode, Omit<UseShowNotificationProps, "status">>
+    Partial<Record<ExceptionCode, Omit<UseShowNotificationProps, "status">>>
   >(() => {
     return {
       ["GenericError"]: {
@@ -82,7 +82,6 @@ export const useShowNotification = () => {
 
   const showErrorCodeNotification = useCallback(
     (errors: APIError[]) => {
-      console.log(errors);
       if (!errors || errors.length === 0) {
         return;
       }

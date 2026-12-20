@@ -2,7 +2,7 @@ import { useCallback, useRef } from "react";
 import { Bell, BellMinus, PencilLine, Trash2 } from "lucide-react";
 import { modals } from "@mantine/modals";
 import { Text } from "@mantine/core";
-import { useCreateUpdateTracker } from "~/hooks/api/useCreateUpdateTracker";
+import { useUpdateTracker } from "~/hooks/api/useCreateUpdateTracker";
 import { useDeleteTracker } from "~/hooks/api/useDeleteTracker";
 import { useShowNotification } from "~/hooks/useShowNotification";
 import { ConfirmDeleteTrackerBody } from "./confirm-delete-tracker-body";
@@ -39,8 +39,7 @@ export const ActionableTrackerCard = ({
     },
   });
 
-  const updateTrackerMutation = useCreateUpdateTracker({
-    isUpdate: true,
+  const updateTrackerMutation = useUpdateTracker({
     onSuccess: () => {
       showNotification({
         icon: <BellMinus size={16} />,

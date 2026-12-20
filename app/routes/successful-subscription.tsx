@@ -3,7 +3,7 @@ import { SubscriptionSuccessfulPage } from "~/pages/subscription-successful/subs
 export function meta() {
   return [
     { title: "Global Entry Tracker" },
-    { name: "description", content: "Welcome to React Router!" },
+    { name: "description", content: "Your Global Entry Tracker subscription is active" },
   ];
 }
 

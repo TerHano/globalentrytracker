@@ -116,7 +116,7 @@ const AppHeaderAuthenticated = () => {
         ) : (
           <DoorOpen size={14} />
         ),
-        onClick: () => signOutMutation.mutate({ body: {} }),
+        onClick: () => signOutMutation.mutate({}),
       },
     ],
     [isProUser, meData?.role.code, navigate, showUpgradeModal, signOutMutation]

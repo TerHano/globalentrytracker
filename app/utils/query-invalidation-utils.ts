@@ -19,18 +19,6 @@ export function invalidateTrackedLocationQueries(queryClient: QueryClient) {
 }
 
 /**
- * Invalidates a specific tracked location query by ID
- */
-export function invalidateTrackedLocationById(
-  queryClient: QueryClient,
-  locationTrackerId: number,
-) {
-  return queryClient.invalidateQueries({
-    queryKey: [...QUERY_KEYS.TRACKED_LOCATION, locationTrackerId],
-  });
-}
-
-/**
  * Invalidates user-related queries
  */
 export function invalidateUserQueries(queryClient: QueryClient) {
@@ -40,29 +28,6 @@ export function invalidateUserQueries(queryClient: QueryClient) {
     }),
     queryClient.invalidateQueries({
       queryKey: QUERY_KEYS.PERMISSIONS,
-    }),
-  ]);
-}
-
-/**
- * Invalidates notification related queries
- */
-export function invalidateNotificationQueries(queryClient: QueryClient) {
-  return Promise.all([
-    queryClient.invalidateQueries({
-      queryKey: QUERY_KEYS.NOTIFICATION_CHECK,
-    }),
-    queryClient.invalidateQueries({
-      queryKey: QUERY_KEYS.NOTIFICATION_TYPES,
-    }),
-    queryClient.invalidateQueries({
-      queryKey: QUERY_KEYS.ALL_NOTIFICATION_SETTINGS,
-    }),
-    queryClient.invalidateQueries({
-      queryKey: QUERY_KEYS.EMAIL_NOTIFICATION_SETTINGS,
-    }),
-    queryClient.invalidateQueries({
-      queryKey: QUERY_KEYS.DISCORD_NOTIFICATION_SETTINGS,
     }),
   ]);
 }

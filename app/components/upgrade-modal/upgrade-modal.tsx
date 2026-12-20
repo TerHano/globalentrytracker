@@ -10,7 +10,7 @@ import { Star } from "lucide-react";
 import { useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { PricingGrid } from "../pricing/pricing-grid";
-import { Confetti, type ConfettiHandle } from "../ui/confetti";
+import { type ConfettiHandle } from "../ui/confetti";
 
 export interface UpgradeModalProps {
   stack: ReturnType<typeof useModalsStack<"upgrade-benefits">>;

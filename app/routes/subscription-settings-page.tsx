@@ -3,7 +3,7 @@ import { SubscriptionSettings } from "~/components/settings/subscription-setting
 export function meta() {
   return [
     { title: "Settings - Subscription" },
-    { name: "description", content: "Welcome to React Router!" },
+    { name: "description", content: "Manage your Global Entry Tracker subscription" },
   ];
 }
 
