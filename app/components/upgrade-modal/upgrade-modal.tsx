@@ -11,6 +11,10 @@ import { useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { PricingGrid } from "../pricing/pricing-grid";
 import { type ConfettiHandle } from "../ui/confetti";
+import {
+  TRACKING_PAUSED,
+  TRACKING_PAUSED_MESSAGE,
+} from "~/utils/service-status";
 
 export interface UpgradeModalProps {
   stack: ReturnType<typeof useModalsStack<"upgrade-benefits">>;
@@ -64,10 +68,12 @@ export const UpgradeModal = ({
           <Text fw="bold" fz="h4">
             {t("Do More With Tracker Pro!")}
           </Text>
-          <Text fz="sm" c="dimmed">
-            {t("Upgrade to Tracker Pro for more features and benefits.")}
+          <Text fz="sm" c="dimmed" ta="center">
+            {TRACKING_PAUSED
+              ? TRACKING_PAUSED_MESSAGE
+              : t("Upgrade to Tracker Pro for more features and benefits.")}
           </Text>
-          <PricingGrid showFreePlan={false} allowPurchase={true} />
+          <PricingGrid showFreePlan={false} allowPurchase={!TRACKING_PAUSED} />
           {/* <SimpleGrid w="100%" cols={{ xs: 1, sm: 2 }} spacing="lg">
             {plans?.map((plan) => (
               <PricingCard
